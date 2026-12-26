@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="NDVI map of Khanpur Dam, Haripur, from Sentinel-2 images in Google Earth Engine.">
+<title>Khanpur Dam NDVI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#top">Khanpur Dam NDVI</a>
+  <nav>
+    <a href="#results">Results</a>
+    <a href="#compare">Compare</a>
+    <a href="#places">Places</a>
+    <a href="#method">Method</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="explorer" aria-label="Interactive map">
+    <div class="panel">
+      <h1>How green is the land around Khanpur Dam?</h1>
+      <p>Vegetation and water in Haripur, mapped with Sentinel-2 images from September to October 2026.</p>
+
+      <fieldset class="layers">
+        <legend>Map layer</legend>
+        <label><input type="radio" name="layer" value="ndvi" checked><span>NDVI</span></label>
+        <label><input type="radio" name="layer" value="classes"><span>Classes</span></label>
+        <label><input type="radio" name="layer" value="true_colour"><span>True colour</span></label>
+        <label><input type="radio" name="layer" value="none"><span>None</span></label>
+      </fieldset>
+
+      <label class="fade">Layer strength
+        <input type="range" id="fade" min="0" max="100" value="90">
+      </label>
+
+      <div id="legend" aria-live="polite"></div>
+      <p class="hint">Click a place or the lake to see its values.</p>
+    </div>
+    <div id="map"></div>
+  </section>
+
+  <section id="results" class="wrap">
+    <h2>87% of the area has moderate or dense vegetation</h2>
+    <p class="lead">The average NDVI of the land is 0.61. Only 3% of the area is bare or built-up, and water covers about 7 sq km.</p>
+    <div class="stack" id="stack" aria-hidden="true"></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Class</th><th>NDVI</th><th>Area (sq km)</th><th>Share (%)</th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr><td>Total</td><td></td><td>349.17</td><td>100.0</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section id="compare" class="wrap">
+    <h2>The same land, seen two ways</h2>
+    <p class="lead">Drag the line. The left side is the true colour image and the right side is NDVI.</p>
+    <div class="swipe" id="swipe">
+      <img src="images/ndvi.webp" alt="NDVI map of the study area, mostly green with the lake in the centre">
+      <img class="over" src="images/true_colour.webp" alt="True colour satellite image of the same area">
+      <span class="line"></span>
+      <input type="range" min="0" max="100" value="50" aria-label="Move the line between true colour and NDVI">
+    </div>
+    <dl class="notes">
+      <div><dt>South-east</dt><dd>The greenest part. This is the Margalla Hills side, with trees and thick bushes.</dd></div>
+      <div><dt>North and centre</dt><dd>A mix of dense and moderate vegetation on the hills.</dd></div>
+      <div><dt>West and north-west</dt><dd>The least vegetation, near Khanpur town, the fields and the Hattar industrial area.</dd></div>
+      <div><dt>Below the dam</dt><dd>The river bed has low NDVI because it is mostly dry stones and sand.</dd></div>
+    </dl>
+  </section>
+
+  <section id="places" class="wrap">
+    <h2>NDVI near 28 places</h2>
+    <p class="lead">Average NDVI within 500 m of each place. Choose one to see it on the map.</p>
+    <div class="scale" aria-hidden="true"><span>0</span><span>0.5</span><span>1</span></div>
+    <ol id="ranking"></ol>
+  </section>
+
+  <section id="method" class="wrap">
+    <h2>How it was made</h2>
+    <ol class="steps">
+      <li><b>Images.</b> 25 Sentinel-2 images with less than 20% cloud, from 1 September to 31 October 2026.</li>
+      <li><b>Cleaning.</b> Clouds and shadows were removed, and the median made one clean image.</li>
+      <li><b>NDVI.</b> <code>(NIR - Red) / (NIR + Red)</code>, using bands B8 and B4 at 10 m.</li>
+      <li><b>Water.</b> <code>(Green - NIR) / (Green + NIR)</code> above 0 marks the lake.</li>
+    </ol>
+    <p class="links"><a class="button" href="gee_script.js">Open the Earth Engine script</a> <a href="https://github.com/jararhaider2004/khanpur-dam-ndvi">See the code on GitHub</a></p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Syed Muhammad Jarar Haider, FA23-BRG-061<br>Department of RS and GIS, COMSATS University Islamabad</p>
+  <p>Data: Copernicus Sentinel-2 and OpenStreetMap contributors</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
